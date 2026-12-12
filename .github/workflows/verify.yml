@@ -1,0 +1,47 @@
+name: Verify Lean
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_gate:
+        description: Reject unfinished publication metadata
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: Build, audit and Comparator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Static source and lockfile checks
+        run: python3 scripts/check.py
+      - name: Publication metadata gate
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.release_gate }}
+        run: python3 scripts/check.py --release
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Enable sandbox on disposable Linux runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Build and verify
+        run: bash scripts/verify.sh
+      - name: Upload actual verification log
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: verification-${{ github.sha }}
+          path: logs/
+          if-no-files-found: warn
