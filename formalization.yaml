@@ -1,0 +1,51 @@
+# Replace every TEMPLATE value with accurate information before submission.
+version: "v0.4"
+project:
+  name: "TEMPLATE: research result name"
+  description: "TEMPLATE: mathematical abstract and exact scope"
+  authors: ["TEMPLATE: formalizer name"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["TEMPLATE: responsible maintainer"]
+classification:
+  arxiv: ["TEMPLATE: arXiv category"]
+  msc2020: ["TEMPLATE: MSC2020 code"]
+sources:
+  - title: "TEMPLATE: mathematical source or original result"
+    relationship: "TEMPLATE: formalizes, adapts, independently-proves, background, or other"
+    # For a genuinely new result first presented here, add type: original-proof
+    # and relationship: other. For a known result, cite the actual source.
+    # Add bibliographic authors, source URL/DOI, contributors, licence as applicable.
+related_formalizations: []
+status:
+  scope: "TEMPLATE: precise claims and limitations"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["TEMPLATE: actual models used"]
+      framework: "TEMPLATE: actual framework"
+      tool_setup: "TEMPLATE: tooling and human involvement"
+      cost:
+        wall_time: "TEMPLATE: measured/estimated time"
+        spend_usd: "TEMPLATE: cost or not tracked"
+        hardware: "TEMPLATE: actual hardware"
+        prompting_notes: "TEMPLATE: prompting process"
+  spend_usd: "TEMPLATE: cost or not tracked"
+  notes: "TEMPLATE: workflow and human verification"
+fidelity:
+  divergences: "TEMPLATE: known differences from source or none known"
+review:
+  status: "TEMPLATE: actual review status"
+  reviewers: ["TEMPLATE: actual reviewer names or none"]
+  notes: "TEMPLATE: actual audit evidence"
+alignment:
+  namespace: AnchenResearch
+  statements:
+    - source: "TEMPLATE: source theorem or section"
+      lean: AnchenResearch.main_result
+      module: Solution
+      status: "TEMPLATE: proved, partial, adapted, etc."
+      note: "TEMPLATE: correspondence with independent statement"
+acknowledgements: "TEMPLATE: libraries, tools and people actually involved"
