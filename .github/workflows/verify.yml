@@ -5,6 +5,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      cold:
+        description: Cold project-source replay (no project cache)
+        type: boolean
+        default: true
       release_gate:
         description: Reject unfinished publication metadata
         type: boolean
@@ -31,13 +35,31 @@ jobs:
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
         with:
           build: false
+          test: false
+          lint: false
+          use-github-cache: false
+      - name: Restore incremental project build
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.cold }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .lake/build
+          key: project-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
+          restore-keys: |
+            project-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
       - name: Enable sandbox on disposable Linux runner
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Build and verify
-        run: bash scripts/verify.sh
+        env:
+          COLD: ${{ github.event_name == 'workflow_dispatch' && inputs.cold }}
+        run: |
+          if [[ "$COLD" == true ]]; then
+            bash scripts/verify.sh --cold
+          else
+            bash scripts/verify.sh
+          fi
       - name: Upload actual verification log
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

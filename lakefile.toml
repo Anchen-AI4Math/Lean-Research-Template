@@ -1,6 +1,7 @@
 name = "AnchenResearch"
 version = "0.1.0"
-defaultTargets = ["AnchenResearch", "Solution"]
+defaultTargets = ["AnchenResearch"]
+preferReleaseBuild = true
 
 [[require]]
 name = "mathlib"

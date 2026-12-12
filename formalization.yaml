@@ -45,7 +45,7 @@ alignment:
   statements:
     - source: "TEMPLATE: source theorem or section"
       lean: AnchenResearch.main_result
-      module: Solution
+      module: AnchenResearch.Results
       status: "TEMPLATE: proved, partial, adapted, etc."
       note: "TEMPLATE: correspondence with independent statement"
 acknowledgements: "TEMPLATE: libraries, tools and people actually involved"

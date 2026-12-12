@@ -1,6 +1,6 @@
 {
   "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "solution_module": "AnchenResearch.Results",
   "theorem_names": [
     "AnchenResearch.main_result"
   ],

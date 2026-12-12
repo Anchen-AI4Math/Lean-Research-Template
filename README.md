@@ -5,7 +5,7 @@ Anchen-AI4Math 的 Lean 研究工程起点：从命题、证明搜索到独立�
 ## 快速开始
 
 1. 使用 GitHub 的 **Use this template** 创建私有研究仓库；若尚未启用模板属性，也可以 clone 后初始化自己的项目。
-2. 先确定数学命题，改写 `Challenge.lean`；更新 `Solution.lean`、`Audit.lean`、`comparator.json` 和 `formalization.yaml`。详细证明放入 `AnchenResearch/`。
+2. 先确定数学命题，改写 `Challenge.lean`；更新 `AnchenResearch/Results.lean`、`Audit.lean`、`ConsumerSmoke.lean`、`comparator.json` 和 `formalization.yaml`。详细证明放入 `AnchenResearch/`。
 3. 让 Agent 阅读 `AGENTS.md` 和 `research/BOARD.md`，在工作分支推进，提交 PR，不直接合并主分支。
 4. Linux/WSL2 下安装 elan、Python 3.11+、Git、bubblewrap，运行：
 
@@ -14,7 +14,7 @@ python3 scripts/check.py
 bash scripts/verify.sh
 ```
 
-Windows 可直接用 VS Code 和 `lake exe cache get`、`lake build Solution` 编写和构建证明；Comparator 推荐 Linux/WSL2。
+Windows 可直接用 VS Code 和 `lake exe cache get`、`lake build AnchenResearch` 编写和构建证明；Comparator 推荐 Linux/WSL2。
 
 ## 工程标准
 
@@ -23,17 +23,18 @@ Windows 可直接用 VS Code 和 `lake exe cache get`、`lake build Solution` �
 | Lean | v4.36.0 稳定版 |
 | Mathlib | v4.36.0，精确 commit 与传递依赖锁定 |
 | Challenge | 独立命题，仅依赖 Mathlib，有意保留 sorry |
-| Solution | 同名同类型证明，绝不导入 Challenge |
+| Results | 命名空间内的同名同类型证明，绝不导入 Challenge |
 | Comparator | 三个标准公理，工具链内置独立内核 |
 | 源码规模 | 建议每文件不超过 2,000 行，硬上限 10,000；Challenge 不超过 1,000 |
-| CI | 静态检查、构建、根模块重放、Comparator 和日志 |
-| 发布 | 默认不自动发布，元数据检查拒绝模板占位符 |
+| CI | 增量缓存、公开 API 测试、公理审计、根模块重放、Comparator 和日志 |
+| 发布 | 人工发布 GitHub Release 后自动冷构建、验证并上传预编译归档；拒绝模板占位符 |
 
 静态扫描不能替代内核验证。Challenge 的 intentional sorry 不得进入 Solution 的依赖链。
 
 ## 文件结构
 
-- `Challenge.lean` / `Solution.lean` / `Audit.lean`：命题、证明和公理审计入口。
+- `Challenge.lean` / `AnchenResearch/Results.lean` / `Audit.lean`：独立命题、正式证明和公理审计入口。
+- `AnchenResearch.lean`：稳定公开 API；`ConsumerSmoke.lean`：仅使用公开 API 的测试；`Solution.lean`：旧命令兼容入口。
 - `AnchenResearch/`：引理、证明与证书模块。
 - `comparator.json`：独立核验配置。
 - `formalization.yaml`：Palomar v0.4 研究元数据，真实研究完成后补全。
@@ -50,3 +51,17 @@ Windows 可直接用 VS Code 和 `lake exe cache get`、`lake build Solution` �
 - [Lean v4.36.0](https://github.com/leanprover/lean4/releases/tag/v4.36.0) / [Mathlib pinned commit](https://github.com/leanprover-community/mathlib4/commit/fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
 
 本模板参考 [PalomarTemplate](https://github.com/PalomarRegistry/PalomarTemplate) 的 Challenge/Solution 与验证设计，默认 Apache-2.0。新项目按实际授权调整许可证与元数据。不预设研究署名，不虚构第三方认证，不自动公开研究项目。首次实际 CI 是构建验收关口。
+
+## 跨项目复用及自动发布
+
+先在新仓库中为包名和命名空间选择唯一名称。参见 [跨项目依赖、预编译缓存与验证](research/REUSE.md)。
+
+```lean
+module
+import AnchenResearch
+
+example (n : ℕ) : n + n = 2 * n :=
+  AnchenResearch.main_result n
+```
+
+日常 `lake build` 增量编译；`bash scripts/verify.sh --cold` 清理项目构建并独立重放（保留官方 Mathlib 依赖缓存）。正式研究完成后由维护者发布 GitHub Release，工作流自动构建 Linux x86_64 预编译归档、验证并上传校验和；不会自动创建 Release 或覆盖现有资产。模板示例不能通过正式发布元数据门槛。其他平台缺少匹配的归档时回退到源码构建。

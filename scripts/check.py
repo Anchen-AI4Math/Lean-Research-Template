@@ -68,8 +68,16 @@ def check(release=False):
         errors.append('Unexpected Comparator axiom allowlist.')
     if 'external_kernels' in cfg or not cfg.get('theorem_names') or cfg.get('definition_names') != []:
         errors.append('Invalid template Comparator scope; use explicit theorems and no definition holes.')
-    if cfg.get('challenge_module') != 'Challenge' or cfg.get('solution_module') != 'Solution':
-        errors.append('Comparator modules must be Challenge and Solution.')
+    expected_solution = lake['name'] + '.Results'
+    if cfg.get('challenge_module') != 'Challenge' or cfg.get('solution_module') != expected_solution:
+        errors.append('Comparator must use Challenge and the namespaced Results module.')
+    solution_path = ROOT / (expected_solution.replace('.', '/') + '.lean')
+    if not solution_path.is_file():
+        errors.append('Missing namespaced Results source.')
+    if lake.get('preferReleaseBuild') is not True:
+        errors.append('Enable Lake release builds for downstream reuse.')
+    if lake.get('enableArtifactCache') is True:
+        errors.append('Keep experimental artifact caching opt-in; release packing needs materialized files.')
     for path in sorted(ROOT.rglob('*.lean')):
         rel = path.relative_to(ROOT)
         if any(x in SKIP for x in rel.parts):
@@ -90,13 +98,13 @@ def check(release=False):
         for token in sorted(set(re.findall(pattern,code))):
             errors.append(f'{rel}: suspicious token {token}')
         for name in re.findall(r'^\s*(?:public\s+)?import\s+([^\n]+)', code, flags=re.M):
-            imports=name.split()
+            imports=[m for m in name.split() if m != 'all']
             if rel.as_posix()=='Challenge.lean' and any(not (m=='Mathlib' or m.startswith('Mathlib.')) for m in imports):
                 errors.append(f'{rel}: non-Mathlib import {name}')
-            if rel.as_posix()!='Challenge.lean' and 'Challenge' in imports:
+            if rel.as_posix()!='Challenge.lean' and any(m == 'Challenge' or m.startswith('Challenge.') for m in imports):
                 errors.append(f'{rel}: imports statement-only Challenge')
     for theorem in cfg.get('theorem_names', []):
-        if theorem not in (ROOT/'Challenge.lean').read_text(encoding='utf-8') or theorem not in (ROOT/'Solution.lean').read_text(encoding='utf-8'):
+        if theorem not in (ROOT/'Challenge.lean').read_text(encoding='utf-8') or not solution_path.is_file() or theorem not in solution_path.read_text(encoding='utf-8'):
             warnings.append(f'{theorem}: declaration not textually found in both files; Comparator must decide')
     if release:
         metadata=(ROOT/'formalization.yaml').read_text(encoding='utf-8')
