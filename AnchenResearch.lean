@@ -1,3 +1,3 @@
 module
 
-public import AnchenResearch.Basic
+public import AnchenResearch.Results
