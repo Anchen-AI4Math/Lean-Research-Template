@@ -29,6 +29,8 @@ jobs:
           persist-credentials: false
       - name: Static source and lockfile checks
         run: python3 scripts/check.py
+      - name: Test stable release selection
+        run: python3 -m unittest discover -s scripts -p 'test_toolchain_update.py'
       - name: Publication metadata gate
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.release_gate }}
         run: python3 scripts/check.py --release

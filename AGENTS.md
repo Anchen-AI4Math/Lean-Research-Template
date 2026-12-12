@@ -28,3 +28,7 @@ Freeze a verified commit. Run the release metadata gate, clean replay and indepe
 - Incremental CI caches and downloaded binaries improve speed but are not independent proof evidence. Lake's experimental shared local artifact cache is opt-in with LAKE_ARTIFACT_CACHE=true. Disable it for cold and release builds.
 - Only a human-authorized published GitHub Release triggers automatic archive upload. The default release job uses Linux x86_64, no restored project artifacts, packs before Comparator can build Challenge, and uploads only after independent checks succeed. Never overwrite assets, claim a cache hit without evidence, or publish without authorization.
 - Preserve the private proof artifacts for later audits, not just public oleans. Large projects may require a suitably provisioned trusted runner; record actual resource constraints.
+
+## Toolchain updates
+- Scheduled migration is restricted to Anchen-AI4Math/Lean-Research-Template. Stable matching official Lean and Mathlib releases only; no RC/nightly, downgrades, floating tags or proof-source edits.
+- The updater proposes a PR only after a clean project-source verification with all official Mathlib transitive pins checked. It never merges, overwrites branches, edits existing research repositories or changes published releases. If verification fails, keep the old toolchain and inspect the real Actions log. For non-template projects, migrations remain explicitly authorized, resource-aware work.
