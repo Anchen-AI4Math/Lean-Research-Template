@@ -1,5 +1,9 @@
 name: Update stable Lean toolchain
 on:
+  pull_request:
+    paths:
+      - .github/workflows/update-toolchain.yml
+      - scripts/update_toolchain.py
   schedule:
     # Monday 10:17 Beijing/Singapore time (UTC+8).
     - cron: '17 2 * * 1'
@@ -12,12 +16,15 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: stable-toolchain-update
+  group: stable-toolchain-update-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   verify-candidate:
     # Copied research repositories must not upgrade automatically.
-    if: github.repository == 'Anchen-AI4Math/Lean-Research-Template' && github.ref_name == github.event.repository.default_branch
+    if: >-
+      github.repository == 'Anchen-AI4Math/Lean-Research-Template' &&
+      (github.ref_name == github.event.repository.default_branch ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     outputs:
@@ -55,12 +62,15 @@ jobs:
           test: false
           lint: false
           use-github-cache: false
+          # The manifest still pins the previous toolchain's dependencies.
+          use-mathlib-cache: false
       - name: Regenerate manifest with selected Lean and Mathlib
         if: steps.detect.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
         run: |
           set -euo pipefail
           rm -f lake-manifest.json
-          lake --keep-toolchain update
+          # verify.sh fetches the cache after check-lock accepts the new pins.
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake --keep-toolchain update
           python3 scripts/update_toolchain.py check-lock
           python3 scripts/check.py
       - name: Enable independent verifier sandbox
@@ -98,7 +108,10 @@ jobs:
           if-no-files-found: warn
   open-pr:
     needs: verify-candidate
-    if: needs.verify-candidate.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
+    # PRs exercise candidate verification with read-only permissions.
+    if: >-
+      github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch &&
+      needs.verify-candidate.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
